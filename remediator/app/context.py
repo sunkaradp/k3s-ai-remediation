@@ -1,5 +1,6 @@
 """Collects what an engineer would look at first: owner, recent events, last log lines."""
 
+import json
 import logging
 import os
 
@@ -40,8 +41,13 @@ def _events(core, namespace: str, pod: str) -> list[str]:
     return [f"{e.type} {e.reason}: {e.message}" for e in evs.items[-10:]]
 
 
+def _loki_selector(namespace: str, pod: str) -> str:
+    """Build a LogQL stream selector with safely quoted label values."""
+    return f"{{namespace={json.dumps(namespace)}, pod={json.dumps(pod)}}}"
+
+
 def _loki_logs(namespace: str, pod: str) -> str:
-    query = f'{{namespace="{namespace}", pod="{pod}"}}'
+    query = _loki_selector(namespace, pod)
     r = httpx.get(
         f"{LOKI_URL}/loki/api/v1/query_range",
         params={"query": query, "limit": LOG_LINES, "direction": "backward"},
