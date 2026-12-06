@@ -7,7 +7,7 @@ This page separates checks encoded in the repository from outcomes that still ne
 | Area | Automated check | What it establishes |
 |---|---|---|
 | Python | Ruff lint and format check | Style and formatting constraints pass |
-| Python | pytest -q | Unit tests for diagnosis, policy, runbooks and webhook behavior |
+| Python | pytest -q | Unit tests for diagnosis, policy, runbooks, Loki selector escaping, prompt boundaries and webhook authentication |
 | Kubernetes | kubectl kustomize | Deployment manifests render |
 | Kubernetes | kubeconform strict validation | Rendered manifests and chaos examples are schema-checked; missing schemas are ignored |
 | Terraform | terraform fmt -check, init and validate | Example Terraform configuration is formatted and validates |
@@ -17,8 +17,9 @@ Source: .github/workflows/ci.yml.
 
 ## Implemented scope visible in the repository
 
-- Alertmanager webhook API and health/metrics endpoints.
-- Context collection, rule-based diagnosis and optional local-LLM diagnosis.
+- Alertmanager webhook API with optional local auth and fail-closed production bearer-token configuration.
+- Context collection with escaped Loki label values, rule-based diagnosis and JSON-encoded untrusted telemetry in the LLM prompt.
+- Pod security context with non-root UID/GID and RuntimeDefault seccomp.
 - Policy modes and named runbooks with bounded parameters.
 - Kubernetes deployment, service and scoped RBAC examples.
 - Prometheus alerting/monitoring configuration and Argo CD application examples.
