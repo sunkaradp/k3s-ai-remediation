@@ -1,5 +1,7 @@
 # Kubernetes Incident Remediation for k3s
 
+
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/sunkaradp/k3s-ai-remediation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sunkaradp/k3s-ai-remediation/actions/workflows/ci.yml)
 
 A Kubernetes remediation service that connects alert context, local LLM-assisted diagnosis, policy evaluation and a small set of predefined runbooks.
