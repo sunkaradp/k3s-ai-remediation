@@ -28,7 +28,8 @@ flowchart LR
 - **Constrained actions:** the model selects from named runbooks; it does not receive shell or Kubernetes command execution.
 - **Policy ceiling:** `REMEDIATION_MODE` supports `OBSERVE`, `APPROVAL` and `AUTO`.
 - **Risk separation:** medium-risk actions require human approval; automatic execution is restricted to eligible low-risk actions above the configured confidence threshold.
-- **Safe defaults:** `DRY_RUN=true` by default.
+- **Safe defaults:** `DRY_RUN=true` by default; the production Kubernetes deployment requires a webhook bearer token.
+- **Untrusted telemetry:** alert labels, events and logs are JSON-encoded before they are sent to the model; Loki selector values are escaped.
 - **Fallback behavior:** invalid model output or an unavailable model falls back to rule-based diagnosis.
 - **Least privilege:** the service RBAC is scoped to the resources and verbs required by the runbooks.
 
