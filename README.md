@@ -31,7 +31,7 @@ flowchart LR
 - **Safe defaults:** `DRY_RUN=true` by default; the production Kubernetes deployment requires a webhook bearer token.
 - **Untrusted telemetry:** alert labels, events and logs are JSON-encoded before they are sent to the model; Loki selector values are escaped.
 - **Fallback behavior:** invalid model output or an unavailable model falls back to rule-based diagnosis.
-- **Least privilege:** the service RBAC is scoped to the resources and verbs required by the runbooks.
+- **Least privilege:** the sample RoleBinding grants the service account access only in the `demo` workload namespace; context collection and runbooks both enforce the namespace allowlist.
 
 ## Available runbooks
 
@@ -125,6 +125,7 @@ Secret or key is missing, the application refuses to start. Local development
 keeps webhook auth optional unless `WEBHOOK_AUTH_REQUIRED=true` is set.
 
 - Keep `REMEDIATION_MODE=OBSERVE` and `DRY_RUN=true` for initial validation.
+- The sample Kustomize bundle grants access only in the `demo` namespace. For another workload namespace, create a RoleBinding there for the `remediator` ClusterRole and update `REMEDIATION_ALLOWED_NAMESPACES`; do not replace it with a cluster-wide binding.
 - Review the namespace allowlist, service account RBAC, resource limits and network access.
 - Configure and test the Ollama endpoint separately if LLM diagnosis is enabled.
 - Do not switch to `APPROVAL` or `AUTO` until the approval path, rollback behavior and runbooks have been validated in a disposable cluster.
