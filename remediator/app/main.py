@@ -1,7 +1,9 @@
+import hmac
 import json
 import logging
+import os
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
 from prometheus_client import Counter, Histogram, make_asgi_app
 
 from app import context, diagnose, runbooks
@@ -15,8 +17,29 @@ ALERTS = Counter("remediator_alerts_total", "Alerts received", ["alertname"])
 DECISIONS = Counter("remediator_decisions_total", "Decisions", ["runbook", "tier", "source"])
 LATENCY = Histogram("remediator_handle_seconds", "Time to handle one alert")
 
+WEBHOOK_TOKEN = os.getenv("WEBHOOK_TOKEN", "")
+WEBHOOK_AUTH_REQUIRED = os.getenv("WEBHOOK_AUTH_REQUIRED", "false").lower() == "true"
+
+
+def validate_webhook_auth(token: str, required: bool) -> None:
+    if required and not token:
+        raise RuntimeError("WEBHOOK_AUTH_REQUIRED is true but WEBHOOK_TOKEN is empty")
+
+
+def authorize_webhook(request: Request, token: str, required: bool) -> None:
+    if required or token:
+        supplied = request.headers.get("authorization", "")
+        if not token or not hmac.compare_digest(supplied, f"Bearer {token}"):
+            raise HTTPException(status_code=401, detail="invalid webhook credentials")
+
+
 app = FastAPI(title="k3s-ai-remediation")
 app.mount("/metrics", make_asgi_app())
+
+
+@app.on_event("startup")
+def check_auth_configuration() -> None:
+    validate_webhook_auth(WEBHOOK_TOKEN, WEBHOOK_AUTH_REQUIRED)
 
 
 @app.get("/healthz")
@@ -25,7 +48,8 @@ def healthz():
 
 
 @app.post("/webhook/alertmanager")
-def webhook(payload: AlertmanagerPayload) -> list[Result]:
+def webhook(payload: AlertmanagerPayload, request: Request) -> list[Result]:
+    authorize_webhook(request, WEBHOOK_TOKEN, WEBHOOK_AUTH_REQUIRED)
     results = []
     for alert in payload.alerts:
         if alert.status != "firing":
