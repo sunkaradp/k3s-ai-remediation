@@ -12,6 +12,11 @@ log = logging.getLogger(__name__)
 
 LOKI_URL = os.getenv("LOKI_URL", "http://loki.monitoring:3100")
 LOG_LINES = int(os.getenv("CONTEXT_LOG_LINES", "50"))
+ALLOWED_NAMESPACES = {
+    item.strip()
+    for item in os.getenv("REMEDIATION_ALLOWED_NAMESPACES", "demo").split(",")
+    if item.strip()
+}
 
 
 def _k8s():
@@ -62,6 +67,9 @@ def collect(alert: Alert) -> Context:
     ctx = Context(alert=alert)
     if not (alert.namespace and alert.pod):
         ctx.errors.append("alert has no namespace/pod label")
+        return ctx
+    if alert.namespace not in ALLOWED_NAMESPACES:
+        ctx.errors.append("alert namespace is not allowlisted for context collection")
         return ctx
 
     try:
