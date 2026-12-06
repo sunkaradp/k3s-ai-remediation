@@ -23,7 +23,9 @@ flowchart LR
 
 ## Trust boundaries
 
-- Alert payloads and collected cluster/log context are inputs, not executable instructions.
+- Alert payloads and collected cluster/log context are untrusted inputs, not executable instructions; the LLM prompt JSON-encodes these observations.
+- Loki selector values are JSON-escaped before query construction.
+- The production webhook requires a bearer token from a Kubernetes Secret and fails startup if it is missing.
 - Diagnosis returns a constrained recommendation; the policy layer determines the permitted mode.
 - Runbooks are predefined operations. The model does not receive arbitrary shell access.
 - OBSERVE and DRY_RUN=true are the safe starting configuration.
