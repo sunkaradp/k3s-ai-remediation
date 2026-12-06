@@ -37,6 +37,8 @@ spec:
                   name: remediator-webhook
                   key: WEBHOOK_TOKEN
                   optional: true
+            - name: REMEDIATION_ALLOWED_NAMESPACES
+              value: demo
             - name: REMEDIATION_MODE   # OBSERVE | APPROVAL | AUTO
               value: OBSERVE
             - name: DRY_RUN
