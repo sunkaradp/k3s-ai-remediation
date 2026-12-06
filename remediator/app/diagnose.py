@@ -54,11 +54,11 @@ def by_rules(ctx: Context) -> Diagnosis:
 def build_prompt(ctx: Context) -> str:
     return PROMPT.format(
         runbooks=", ".join(RISK),
-        alert=ctx.alert.name,
-        labels=ctx.alert.labels,
-        owner=f"{ctx.owner_kind}/{ctx.owner_name}",
+        alert=json.dumps(ctx.alert.name),
+        labels=json.dumps(ctx.alert.labels, sort_keys=True),
+        owner=json.dumps(f"{ctx.owner_kind}/{ctx.owner_name}"),
         events="\n".join(ctx.events) or "(none)",
-        logs=ctx.logs[-3000:] or "(none)",
+        logs=json.dumps(ctx.logs[-3000:]),
     )
 
 
