@@ -27,6 +27,7 @@ flowchart LR
 - Loki selector values are JSON-escaped before query construction.
 - The production webhook requires a bearer token from a Kubernetes Secret and fails startup if it is missing.
 - Diagnosis returns a constrained recommendation; the policy layer determines the permitted mode.
+- Context collection refuses namespaces outside the explicit allowlist; the sample ClusterRole is bound only in the `demo` namespace, not cluster-wide.
 - Runbooks are predefined operations. The model does not receive arbitrary shell access.
 - OBSERVE and DRY_RUN=true are the safe starting configuration.
 - Approval integration and end-to-end cluster deployment remain roadmap work; the diagram does not imply they have been verified in a live cluster.
