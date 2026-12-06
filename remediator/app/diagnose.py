@@ -57,7 +57,7 @@ def build_prompt(ctx: Context) -> str:
         alert=json.dumps(ctx.alert.name),
         labels=json.dumps(ctx.alert.labels, sort_keys=True),
         owner=json.dumps(f"{ctx.owner_kind}/{ctx.owner_name}"),
-        events="\n".join(ctx.events) or "(none)",
+        events=json.dumps(ctx.events),
         logs=json.dumps(ctx.logs[-3000:]),
     )
 
