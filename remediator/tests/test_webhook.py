@@ -1,4 +1,7 @@
-from fastapi.testclient import TestClient
+from types import SimpleNamespace
+
+import pytest
+from fastapi import HTTPException
 
 from app import context, diagnose, main
 from app.models import Context
@@ -52,3 +55,29 @@ def test_resolved_alerts_are_ignored(monkeypatch):
 
 def test_metrics_exposed():
     assert client.get("/metrics/").status_code == 200
+
+
+def request_with_auth(authorization: str = ""):
+    return SimpleNamespace(headers={"authorization": authorization})
+
+
+def test_auth_is_optional_for_local_development():
+    main.validate_webhook_auth("", False)
+    main.authorize_webhook(request_with_auth(), "", False)
+
+
+def test_required_auth_fails_closed_without_a_token():
+    with pytest.raises(RuntimeError, match="WEBHOOK_AUTH_REQUIRED"):
+        main.validate_webhook_auth("", True)
+
+
+def test_required_auth_rejects_missing_or_invalid_bearer_token():
+    with pytest.raises(HTTPException) as exc:
+        main.authorize_webhook(request_with_auth(), "secret", True)
+    assert exc.value.status_code == 401
+    with pytest.raises(HTTPException):
+        main.authorize_webhook(request_with_auth("Bearer wrong"), "secret", True)
+
+
+def test_required_auth_accepts_valid_bearer_token():
+    main.authorize_webhook(request_with_auth("Bearer secret"), "secret", True)
