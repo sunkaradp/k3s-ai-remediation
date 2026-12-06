@@ -108,6 +108,21 @@ With `LLM_ENABLED=false`, the deterministic rule-based fallback is used. Since t
 
 ### Before connecting a cluster
 
+The Kubernetes deployment requires a webhook bearer token. Create the namespace and
+Secret before applying the full Kustomize bundle:
+
+```bash
+kubectl apply -f deploy/remediator/namespace.yaml
+kubectl -n remediation create secret generic remediator-webhook \\
+  --from-literal=WEBHOOK_TOKEN="$(openssl rand -hex 32)"
+kubectl apply -k deploy/remediator
+```
+
+Configure the Alertmanager receiver to send the same value in its
+`Authorization: Bearer <token>` header. The token is not stored in Git. If the
+Secret or key is missing, the application refuses to start. Local development
+keeps webhook auth optional unless `WEBHOOK_AUTH_REQUIRED=true` is set.
+
 - Keep `REMEDIATION_MODE=OBSERVE` and `DRY_RUN=true` for initial validation.
 - Review the namespace allowlist, service account RBAC, resource limits and network access.
 - Configure and test the Ollama endpoint separately if LLM diagnosis is enabled.
