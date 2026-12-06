@@ -33,6 +33,24 @@ def test_mutating_runbooks_reject_non_allowlisted_namespace(monkeypatch):
     assert runbooks.restart_pod(ctx()).startswith("skipped")
 
 
+def test_restart_skips_unmanaged_pod(monkeypatch):
+    monkeypatch.setenv("REMEDIATION_ALLOWED_NAMESPACES", "demo")
+    unmanaged = ctx()
+    unmanaged.owner_kind = None
+    unmanaged.owner_name = None
+    assert runbooks.restart_pod(unmanaged) == (
+        "skipped: pod is not owned by a supported workload controller"
+    )
+
+
+def test_restart_skips_unsupported_owner(monkeypatch):
+    monkeypatch.setenv("REMEDIATION_ALLOWED_NAMESPACES", "demo")
+    job_owned = ctx("Job")
+    assert runbooks.restart_pod(job_owned) == (
+        "skipped: pod is not owned by a supported workload controller"
+    )
+
+
 def test_dry_run_is_default_for_allowlisted_namespace(monkeypatch):
     monkeypatch.setenv("REMEDIATION_ALLOWED_NAMESPACES", "demo")
     monkeypatch.setattr(runbooks, "DRY_RUN", True)
