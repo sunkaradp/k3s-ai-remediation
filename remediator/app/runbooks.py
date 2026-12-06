@@ -74,6 +74,8 @@ def restart_pod(ctx: Context) -> str:
         return "skipped: namespace is not allowlisted"
     if not pod:
         return "skipped: alert is missing pod"
+    if ctx.owner_kind not in {"Deployment", "StatefulSet", "DaemonSet"} or not ctx.owner_name:
+        return "skipped: pod is not owned by a supported workload controller"
     if DRY_RUN:
         return f"[dry-run] would delete pod {namespace}/{pod}"
 
