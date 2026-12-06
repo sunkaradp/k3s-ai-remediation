@@ -4,7 +4,7 @@ metadata:
   name: remediator
   namespace: remediation
 ---
-# Read context everywhere, but only the verbs the runbooks need.
+# The ClusterRole is bound only inside explicitly approved workload namespaces.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -27,9 +27,10 @@ rules:
     verbs: ["get", "patch"]        # scale_up
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
+kind: RoleBinding
 metadata:
   name: remediator
+  namespace: demo
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
